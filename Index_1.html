@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DealVault — Shop Smarter, Save Bigger</title>
+  <meta name="description" content="Discover the best Amazon deals every day. Handpicked products across electronics, fashion, gaming, home and beyond." />
+
+  <!-- Open Graph (Facebook / Instagram / X previews) -->
+  <meta property="og:title" content="DealVault — Shop Smarter, Save Bigger" />
+  <meta property="og:description" content="Handpicked Amazon deals updated daily. Electronics, fashion, gaming, home and more." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dealvault.vercel.app" />
+  <meta property="og:image" content="https://dealvault.vercel.app/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DealVault — Shop Smarter, Save Bigger" />
+  <meta name="twitter:description" content="Handpicked Amazon deals updated daily." />
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◈</text></svg>" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&family=Syne:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- React 18 + Babel (CDN — no build step needed) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ── Reset & Root ─────────────────────────────────────────── */
+    :root {
+      --bg:    #040407;
+      --bg2:   #08080f;
+      --bg3:   #0d0d18;
+      --bg4:   #12121f;
+      --gold:  #c9974a;
+      --gold2: #e8b870;
+      --gold3: #f5d49a;
+      --text:  #ede8df;
+      --mut:   rgba(237,232,223,.44);
+      --dim:   rgba(237,232,223,.2);
+      --bd:    rgba(255,255,255,.07);
+      --bd2:   rgba(255,255,255,.12);
+      --red:   #e05555;
+      --green: #5ec97a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 3px; height: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+    /* ── Keyframes ─────────────────────────────────────────────── */
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes drift    { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(20px,-18px) scale(1.04)} 66%{transform:translate(-12px,14px) scale(.97)} }
+    @keyframes drift2   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-18px,-14px)} }
+    @keyframes shimmer  { 0%{background-position:-400% 0} 100%{background-position:400% 0} }
+    @keyframes ticker   { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    @keyframes pulse    { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    /* ── Typography ────────────────────────────────────────────── */
+    .brand { font-family:'Unbounded',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--text); text-decoration:none; }
+    .display { font-family:'Unbounded',sans-serif; font-size:clamp(40px,7vw,86px); font-weight:700; line-height:1.02; letter-spacing:-2px; color:var(--text); }
+    .display .g { background:linear-gradient(120deg,var(--gold3) 0%,var(--gold) 40%,var(--gold2) 60%,var(--gold3) 100%); background-size:300% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; animation:shimmer 7s linear infinite; }
+    .body-text { font-family:'Syne',sans-serif; font-size:15px; font-weight:400; color:var(--mut); line-height:1.7; }
+    .mono { font-family:'DM Mono',monospace; }
+    .price-val { font-family:'Unbounded',sans-serif; font-size:20px; font-weight:600; color:var(--gold); }
+    .tag-txt { font-family:'Syne',sans-serif; font-size:9.5px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+    .nav-lnk { font-family:'Syne',sans-serif; font-size:13.5px; font-weight:500; color:var(--mut); text-decoration:none; transition:color .18s; border-bottom:1px solid transparent; padding-bottom:1px; }
+    .nav-lnk:hover { color:var(--gold); border-bottom-color:rgba(201,151,74,.4); }
+    .eye { font-family:'DM Mono',monospace; font-size:10.5px; font-weight:500; letter-spacing:3px; text-transform:uppercase; color:var(--gold); display:flex; align-items:center; gap:10px; }
+    .eye::after { content:''; display:block; flex:1; height:1px; background:linear-gradient(90deg,rgba(201,151,74,.5),transparent); }
+    .sec-h { font-family:'Unbounded',sans-serif; font-size:clamp(24px,4vw,42px); font-weight:600; color:var(--text); line-height:1.1; letter-spacing:-1px; }
+    .p-name { font-family:'Syne',sans-serif; font-size:13.5px; font-weight:500; color:var(--text); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:38px; }
+    .orig { font-family:'Syne',sans-serif; font-size:12px; color:var(--dim); text-decoration:line-through; }
+    .save { font-family:'Syne',sans-serif; font-size:10.5px; font-weight:600; color:var(--green); }
+    .revs { font-family:'Syne',sans-serif; font-size:11px; color:var(--dim); }
+
+    /* ── Buttons ───────────────────────────────────────────────── */
+    .btn-p {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:14px 34px; border-radius:6px; border:none;
+      background:linear-gradient(135deg,#d4a054,#b87c30);
+      color:#06060a; font-family:'Syne',sans-serif; font-weight:700; font-size:14px;
+      cursor:pointer; transition:all .22s; text-decoration:none; letter-spacing:.3px;
+      position:relative; overflow:hidden;
+    }
+    .btn-p::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,#e8b870,#d4a054); opacity:0; transition:opacity .2s; }
+    .btn-p:hover::before { opacity:1; }
+    .btn-p:hover { box-shadow:0 12px 40px rgba(201,151,74,.4); transform:translateY(-1px); }
+    .btn-p > * { position:relative; z-index:1; }
+    .btn-g {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:14px 34px; border-radius:6px;
+      border:1px solid rgba(237,232,223,.14); background:rgba(255,255,255,.03);
+      color:var(--text); font-family:'Syne',sans-serif; font-weight:500; font-size:14px;
+      cursor:pointer; transition:all .22s; text-decoration:none;
+    }
+    .btn-g:hover { border-color:rgba(201,151,74,.4); color:var(--gold); background:rgba(201,151,74,.05); }
+    .btn-buy {
+      display:flex; align-items:center; justify-content:center; gap:7px;
+      width:100%; padding:11px 0; border-radius:7px; border:none;
+      background:linear-gradient(135deg,#c9974a,#a8792e);
+      color:#040407; font-family:'Syne',sans-serif; font-weight:700; font-size:13px;
+      cursor:pointer; transition:all .22s; text-decoration:none;
+      position:relative; overflow:hidden;
+    }
+    .btn-buy::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,#e8b870,#c9974a); opacity:0; transition:opacity .2s; }
+    .btn-buy > * { position:relative; z-index:1; }
+    .btn-buy:hover::after { opacity:1; }
+    .btn-buy:hover { box-shadow:0 8px 28px rgba(201,151,74,.42); transform:translateY(-1px); }
+
+    /* ── Cards ─────────────────────────────────────────────────── */
+    .card {
+      background:var(--bg3); border:1px solid var(--bd); border-radius:14px;
+      overflow:hidden; transition:transform .34s cubic-bezier(.34,1.5,.64,1),box-shadow .3s,border-color .22s;
+      animation:fadeUp .55s ease forwards; opacity:0; position:relative;
+    }
+    .card::after { content:''; position:absolute; inset:0; border-radius:14px; background:linear-gradient(135deg,rgba(201,151,74,.05),transparent 60%); opacity:0; transition:opacity .28s; pointer-events:none; }
+    .card:hover { transform:translateY(-10px) scale(1.016); box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(201,151,74,.2); border-color:rgba(201,151,74,.25); }
+    .card:hover::after { opacity:1; }
+
+    /* ── Pills / Filter ────────────────────────────────────────── */
+    .pill {
+      padding:8px 18px; border-radius:4px; border:1px solid var(--bd); background:transparent;
+      color:var(--mut); font-family:'Syne',sans-serif; font-size:12.5px; font-weight:500;
+      cursor:pointer; white-space:nowrap; transition:all .18s;
+      display:inline-flex; align-items:center; gap:6px;
+    }
+    .pill:hover { border-color:rgba(201,151,74,.38); color:var(--gold); }
+    .pill.on { background:rgba(201,151,74,.1); border-color:var(--gold); color:var(--gold); }
+
+    /* ── Heart ─────────────────────────────────────────────────── */
+    .heart {
+      width:32px; height:32px; border-radius:50%;
+      border:1px solid rgba(255,255,255,.1); background:rgba(4,4,7,.6);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all .22s; font-size:14px;
+      backdrop-filter:blur(6px);
+    }
+    .heart:hover { border-color:rgba(201,151,74,.5); background:rgba(201,151,74,.12); transform:scale(1.1); }
+
+    /* ── Countdown ─────────────────────────────────────────────── */
+    .cd-box {
+      background:rgba(201,151,74,.09); border:1px solid rgba(201,151,74,.28); border-radius:6px;
+      min-width:44px; padding:4px 10px; text-align:center;
+      font-family:'DM Mono',monospace; font-size:21px; font-weight:500; color:var(--gold);
+      animation:pulse 2.2s ease-in-out infinite; display:inline-block;
+    }
+
+    /* ── Social chip ───────────────────────────────────────────── */
+    .social {
+      display:inline-flex; align-items:center; gap:7px;
+      padding:9px 16px; border-radius:5px;
+      border:1px solid var(--bd); background:transparent;
+      font-family:'Syne',sans-serif; font-size:12px; font-weight:500;
+      color:var(--mut); cursor:pointer; transition:all .2s; text-decoration:none;
+    }
+    .social:hover { border-color:rgba(201,151,74,.4); color:var(--gold); background:rgba(201,151,74,.04); transform:translateY(-2px); }
+
+    /* ── Input ─────────────────────────────────────────────────── */
+    .inp {
+      width:100%; padding:11px 16px 11px 40px;
+      background:rgba(255,255,255,.04); border:1px solid var(--bd); border-radius:7px;
+      color:var(--text); font-family:'Syne',sans-serif; font-size:13.5px; transition:all .2s;
+    }
+    .inp:focus { outline:none; border-color:rgba(201,151,74,.5); background:rgba(201,151,74,.04); box-shadow:0 0 0 3px rgba(201,151,74,.09); }
+    .inp::placeholder { color:var(--dim); }
+
+    /* ── Badges ────────────────────────────────────────────────── */
+    .b-gold { background:rgba(201,151,74,.9); color:#060608; border-radius:4px; padding:3px 9px; }
+    .b-red  { background:rgba(224,85,85,.86); color:#fff; border-radius:4px; padding:3px 9px; }
+    .b-live { background:rgba(224,85,85,.12); border:1px solid rgba(224,85,85,.32); color:var(--red); border-radius:100px; padding:3px 11px; }
+
+    /* ── Stars ─────────────────────────────────────────────────── */
+    .s-on  { color:#c9974a; font-size:11px; }
+    .s-off { color:#25253a; font-size:11px; }
+
+    /* ── Misc ──────────────────────────────────────────────────── */
+    .divider { height:1px; background:linear-gradient(90deg,transparent,var(--bd2),transparent); }
+    .wl-dot { background:var(--gold); color:#040407; border-radius:50%; width:16px; height:16px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; }
+    .ticker-wrap { background:linear-gradient(135deg,#c9974a,#a87828); overflow:hidden; padding:6.5px 0; }
+    .ticker-inner { display:flex; white-space:nowrap; animation:ticker 30s linear infinite; }
+    .ticker-item { font-family:'DM Mono',monospace; font-size:11px; font-weight:500; letter-spacing:1.5px; color:#06060a; padding:0 40px; }
+    .grid-lines { position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px); background-size:72px 72px; }
+    .orb1 { position:absolute; border-radius:50%; pointer-events:none; width:700px; height:700px; top:-20%; left:-8%; background:radial-gradient(circle,rgba(201,151,74,.09) 0%,transparent 62%); animation:drift 16s ease-in-out infinite; }
+    .orb2 { position:absolute; border-radius:50%; pointer-events:none; width:600px; height:600px; bottom:-15%; right:-5%; background:radial-gradient(circle,rgba(90,70,200,.07) 0%,transparent 62%); animation:drift2 20s ease-in-out infinite; }
+
+    .pg { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+    select { background:var(--bg4); border:1px solid var(--bd); color:var(--mut); font-family:'Syne',sans-serif; font-size:12.5px; padding:8px 12px; border-radius:6px; cursor:pointer; outline:none; }
+
+    @media (max-width: 768px) {
+      .hide-sm { display:none !important; }
+      .pg { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const AFF  = "https://amzn.to/4bslPlt";
+    const YEAR = new Date().getFullYear();
+
+    const PRODUCTS = [
+      { id:1,  name:"Apple AirPods Pro 2nd Gen",       price:189.99, orig:249.00, rating:4.8, reviews:"89.4k", cat:"Electronics", tag:"Best Seller",  emoji:"🎧", c1:"#0f1b3d", c2:"#1a3a7a", hot:true  },
+      { id:2,  name:"Amazon Echo Dot 5th Gen",          price:29.99,  orig:49.99,  rating:4.7, reviews:"234k",  cat:"Electronics", tag:"Deal",         emoji:"🔊", c1:"#0c1f3f", c2:"#163366", hot:true  },
+      { id:3,  name:"Instant Pot Duo 7-in-1",           price:79.95,  orig:99.95,  rating:4.7, reviews:"127k",  cat:"Kitchen",     tag:"Top Pick",     emoji:"🍲", c1:"#0f2318", c2:"#1a3d28", hot:false },
+      { id:4,  name:"Kindle Paperwhite 16GB",           price:99.99,  orig:139.99, rating:4.6, reviews:"56.7k", cat:"Books",       tag:"Popular",      emoji:"📚", c1:"#1e1040", c2:"#372070", hot:false },
+      { id:5,  name:"PS5 DualSense Controller",         price:49.99,  orig:69.99,  rating:4.8, reviews:"43.2k", cat:"Gaming",      tag:"🔥 Hot",       emoji:"🎮", c1:"#0d1a36", c2:"#162d5e", hot:true  },
+      { id:6,  name:"Nike Air Max 270",                 price:89.97,  orig:150.00, rating:4.5, reviews:"12k",   cat:"Fashion",     tag:"Sale",         emoji:"👟", c1:"#2d0f0f", c2:"#5c1a1a", hot:false },
+      { id:7,  name:"Dyson V15 Detect Absolute",        price:399.99, orig:749.99, rating:4.7, reviews:"8.9k",  cat:"Home",        tag:"Premium",      emoji:"🌀", c1:"#1f0a3d", c2:"#3d1470", hot:true  },
+      { id:8,  name:'Samsung 65" 4K QLED TV',           price:799.99, orig:1299.99,rating:4.6, reviews:"23.4k", cat:"Electronics", tag:"⚡ Lightning", emoji:"📺", c1:"#0a1c2e", c2:"#143050", hot:true  },
+      { id:9,  name:"Nespresso Vertuo Plus",            price:109.95, orig:199.95, rating:4.5, reviews:"34.5k", cat:"Kitchen",     tag:"Staff Pick",   emoji:"☕", c1:"#261508", c2:"#4a2a10", hot:false },
+      { id:10, name:"Ray-Ban Classic Aviators",         price:119.00, orig:183.00, rating:4.6, reviews:"7.6k",  cat:"Fashion",     tag:"Trending",     emoji:"🕶️", c1:"#1f1a0d", c2:"#3d3318", hot:false },
+      { id:11, name:"Xbox Wireless Controller",         price:44.99,  orig:59.99,  rating:4.7, reviews:"56.7k", cat:"Gaming",      tag:"Deal",         emoji:"🕹️", c1:"#0d2010", c2:"#163d1a", hot:true  },
+      { id:12, name:"Olay Regenerist Serum",            price:19.97,  orig:28.99,  rating:4.6, reviews:"45.2k", cat:"Beauty",      tag:"Best Seller",  emoji:"✨", c1:"#2d0a22", c2:"#5c1445", hot:false },
+      { id:13, name:"Adidas Ultraboost 22",             price:109.99, orig:180.00, rating:4.7, reviews:"9.8k",  cat:"Sports",      tag:"New",          emoji:"🏃", c1:"#0a1c30", c2:"#14304f", hot:false },
+      { id:14, name:"SteelSeries Arctis 7",             price:89.99,  orig:149.99, rating:4.6, reviews:"31.2k", cat:"Gaming",      tag:"Editor Pick",  emoji:"🎧", c1:"#2a0a0a", c2:"#501414", hot:true  },
+      { id:15, name:"Vitamix 5200 Blender",             price:349.95, orig:549.95, rating:4.7, reviews:"18.3k", cat:"Kitchen",     tag:"Premium",      emoji:"🧃", c1:"#0f2418", c2:"#1a3d28", hot:false },
+      { id:16, name:"Apple Watch Series 9 GPS",         price:299.00, orig:399.00, rating:4.8, reviews:"44k",   cat:"Electronics", tag:"🔥 Hot",       emoji:"⌚", c1:"#0f1d3d", c2:"#1a3366", hot:true  },
+      { id:17, name:"Neutrogena Hydro Boost",           price:9.97,   orig:14.99,  rating:4.5, reviews:"67.8k", cat:"Beauty",      tag:"Value",        emoji:"💧", c1:"#0a1e2d", c2:"#14324a", hot:false },
+      { id:18, name:"Sony WH-1000XM5 Headphones",       price:279.99, orig:399.99, rating:4.8, reviews:"38.4k", cat:"Electronics", tag:"Best Seller",  emoji:"🎵", c1:"#1a1030", c2:"#2d1a52", hot:true  },
+    ];
+
+    const CATS = ["All","Electronics","Kitchen","Fashion","Gaming","Home","Beauty","Sports","Books"];
+    const ICONS = { All:"◈",Electronics:"⚡",Kitchen:"🍳",Fashion:"👗",Gaming:"🎮",Home:"🏡",Beauty:"✨",Sports:"🏋️",Books:"📚" };
+    const pct = (o,c) => Math.round(((o-c)/o)*100);
+
+    /* Stars */
+    function Stars({ n }) {
+      return (
+        <span>
+          {[1,2,3,4,5].map(i => (
+            <span key={i} className={i <= Math.floor(n) ? "s-on" : "s-off"}>★</span>
+          ))}
+        </span>
+      );
+    }
+
+    /* Countdown */
+    function Countdown() {
+      const [t, setT] = useState({ h:4, m:52, s:37 });
+      useEffect(() => {
+        const id = setInterval(() => setT(p => {
+          let {h,m,s} = p;
+          if (--s < 0) { s=59; if (--m < 0) { m=59; if (--h < 0) h=5; } }
+          return {h,m,s};
+        }), 1000);
+        return () => clearInterval(id);
+      }, []);
+      const pad = v => String(v).padStart(2,"0");
+      return (
+        <div style={{display:"flex",alignItems:"center",gap:6}}>
+          <span className="mono" style={{fontSize:10,color:"var(--mut)",letterSpacing:2,marginRight:4,textTransform:"uppercase"}}>ends in</span>
+          <span className="cd-box">{pad(t.h)}</span>
+          <span style={{color:"var(--gold)",fontFamily:"'DM Mono',monospace",fontSize:18,opacity:.6}}>:</span>
+          <span className="cd-box">{pad(t.m)}</span>
+          <span style={{color:"var(--gold)",fontFamily:"'DM Mono',monospace",fontSize:18,opacity:.6}}>:</span>
+          <span className="cd-box">{pad(t.s)}</span>
+        </div>
+      );
+    }
+
+    /* Ticker */
+    function Ticker() {
+      const items = ["FREE SHIPPING OVER $25","UP TO 70% OFF TODAY","PRIME ELIGIBLE DEALS","LIGHTNING DEALS LIVE","THOUSANDS ON SALE NOW"];
+      const all = [...items,...items,...items,...items];
+      return (
+        <div className="ticker-wrap">
+          <div className="ticker-inner">
+            {all.map((t,i) => <span key={i} className="ticker-item">◆ {t}</span>)}
+          </div>
+        </div>
+      );
+    }
+
+    /* Header */
+    function Header({ search, setSearch, wlN }) {
+      return (
+        <header style={{position:"sticky",top:0,zIndex:300,background:"rgba(4,4,7,.95)",backdropFilter:"blur(28px)",borderBottom:"1px solid var(--bd)"}}>
+          <div style={{maxWidth:1440,margin:"0 auto",padding:"0 32px",height:66,display:"flex",alignItems:"center",gap:28}}>
+            <a href="#top" style={{textDecoration:"none",display:"flex",alignItems:"center",gap:11,flexShrink:0}}>
+              <div style={{width:32,height:32,borderRadius:7,background:"linear-gradient(135deg,#c9974a,#8f6320)",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 3px 14px rgba(201,151,74,.38)",fontSize:15}}>◈</div>
+              <span className="brand">DEAL<span style={{color:"var(--gold)"}}>VAULT</span></span>
+            </a>
+            <div style={{flex:1,maxWidth:540,position:"relative"}}>
+              <span style={{position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",fontSize:15,opacity:.28,pointerEvents:"none",color:"var(--text)"}}>⌕</span>
+              <input className="inp" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search Amazon deals…" />
+            </div>
+            <nav className="hide-sm" style={{display:"flex",alignItems:"center",gap:28}}>
+              {["Deals","Electronics","Fashion","Gaming"].map(l => (
+                <a key={l} href="#products" className="nav-lnk">{l}</a>
+              ))}
+            </nav>
+            <div style={{display:"flex",alignItems:"center",gap:6,cursor:"pointer",flexShrink:0}}>
+              <span style={{fontSize:18,color:"var(--mut)"}}>♡</span>
+              {wlN > 0 && <span className="wl-dot">{wlN}</span>}
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    /* Hero */
+    function Hero() {
+      return (
+        <section id="top" style={{position:"relative",overflow:"hidden",background:"var(--bg)",padding:"108px 32px 92px",textAlign:"center",minHeight:"88vh",display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <div className="orb1" />
+          <div className="orb2" />
+          <div className="grid-lines" />
+          <div style={{position:"relative",zIndex:1,maxWidth:900,margin:"0 auto"}}>
+            <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(201,151,74,.08)",border:"1px solid rgba(201,151,74,.22)",borderRadius:4,padding:"7px 18px",marginBottom:36}}>
+              <span style={{width:6,height:6,borderRadius:"50%",background:"var(--gold)",display:"inline-block",boxShadow:"0 0 6px var(--gold)",animation:"pulse 2s infinite"}} />
+              <span className="mono" style={{fontSize:11,color:"var(--gold)",letterSpacing:2,textTransform:"uppercase"}}>Live Amazon Deals — Updated Daily</span>
+            </div>
+            <h1 className="display" style={{marginBottom:28}}>
+              Shop Smarter.<br />
+              <span className="g">Save Bigger.</span>
+            </h1>
+            <p className="body-text" style={{maxWidth:540,margin:"0 auto 48px",fontSize:17}}>
+              Handpicked Amazon deals across electronics, fashion, gaming, home and beyond — every link routes straight to your cart.
+            </p>
+            <div style={{display:"flex",gap:14,justifyContent:"center",flexWrap:"wrap"}}>
+              <a href={AFF} target="_blank" rel="noopener noreferrer" className="btn-p">
+                <span>Shop Amazon Now</span><span style={{fontSize:16}}>→</span>
+              </a>
+              <a href="#products" className="btn-g">Browse All Deals</a>
+            </div>
+            <div style={{marginTop:72,display:"flex",justifyContent:"center",flexWrap:"wrap"}}>
+              {[["12M+","Products"],["50K+","Daily Deals"],["4.8 ★","Avg Rating"],["Free","Shipping"]].map(([v,l],i,arr) => (
+                <div key={l} style={{textAlign:"center",padding:"0 40px",borderRight:i<arr.length-1?"1px solid var(--bd)":"none"}}>
+                  <div style={{fontFamily:"'Unbounded',sans-serif",fontSize:26,fontWeight:600,color:"var(--gold)",letterSpacing:-1}}>{v}</div>
+                  <div style={{fontFamily:"'Syne',sans-serif",fontSize:11.5,color:"var(--dim)",marginTop:5,letterSpacing:.5}}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* Product Card */
+    function Card({ p, inWL, onWL, delay }) {
+      const d = pct(p.orig, p.price);
+      return (
+        <div className="card" style={{animationDelay:`${delay}ms`,display:"flex",flexDirection:"column"}}>
+          <div style={{height:182,background:`linear-gradient(145deg,${p.c1} 0%,${p.c2} 100%)`,display:"flex",alignItems:"center",justifyContent:"center",position:"relative",flexShrink:0}}>
+            <span style={{fontSize:68,filter:"drop-shadow(0 14px 30px rgba(0,0,0,.65))",lineHeight:1}}>{p.emoji}</span>
+            <span className={`tag-txt b-gold`} style={{position:"absolute",top:11,left:11,zIndex:2}}>{p.tag}</span>
+            <span className={`tag-txt b-red`} style={{position:"absolute",top:11,right:11,zIndex:2}}>−{d}%</span>
+            <button className="heart" onClick={() => onWL(p.id)} style={{position:"absolute",bottom:11,right:11,zIndex:3,border:"none"}}>
+              {inWL ? "♥" : "♡"}
+            </button>
+            <div style={{position:"absolute",bottom:0,left:0,right:0,height:1,background:"linear-gradient(90deg,transparent,rgba(201,151,74,.3),transparent)"}} />
+          </div>
+          <div style={{padding:"14px 15px 16px",display:"flex",flexDirection:"column",gap:9,flex:1}}>
+            <p className="p-name">{p.name}</p>
+            <div style={{display:"flex",alignItems:"center",gap:7}}>
+              <Stars n={p.rating} />
+              <span className="revs">({p.reviews})</span>
+            </div>
+            <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
+              <span className="price-val">${p.price.toFixed(2)}</span>
+              <span className="orig">${p.orig.toFixed(2)}</span>
+              <span className="save" style={{marginLeft:"auto"}}>save ${(p.orig-p.price).toFixed(2)}</span>
+            </div>
+            <a href={AFF} target="_blank" rel="noopener noreferrer" className="btn-buy" style={{marginTop:3,textDecoration:"none"}}>
+              <span>🛒</span><span>Buy on Amazon</span>
+            </a>
+          </div>
+        </div>
+      );
+    }
+
+    /* Flash Deals */
+    function Flash({ products, wl, onWL }) {
+      const hot = products.filter(p => p.hot);
+      return (
+        <section style={{maxWidth:1440,margin:"0 auto",padding:"72px 32px 48px"}}>
+          <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",flexWrap:"wrap",gap:20,marginBottom:32}}>
+            <div>
+              <div className="eye" style={{marginBottom:12}}>Limited Time</div>
+              <h2 className="sec-h" style={{display:"flex",alignItems:"center",gap:14}}>
+                Flash Deals
+                <span className="tag-txt b-live" style={{fontSize:10}}>LIVE</span>
+              </h2>
+            </div>
+            <Countdown />
+          </div>
+          <div className="pg">
+            {hot.map((p,i) => <Card key={p.id} p={p} inWL={wl.has(p.id)} onWL={onWL} delay={i*55} />)}
+          </div>
+        </section>
+      );
+    }
+
+    /* Advertise Banner */
+    function AdBanner() {
+      const platforms = [
+        {i:"𝕏",n:"Twitter / X"},{i:"f",n:"Facebook"},{i:"◎",n:"Instagram"},
+        {i:"♪",n:"TikTok"},{i:"P",n:"Pinterest"},{i:"A",n:"Amazon"},
+        {i:"E",n:"Etsy"},{i:"S",n:"Shopify"},{i:"T",n:"Temu"}
+      ];
+      return (
+        <section style={{maxWidth:1440,margin:"0 auto",padding:"12px 32px 64px"}}>
+          <div style={{position:"relative",overflow:"hidden",background:"var(--bg3)",border:"1px solid var(--bd)",borderRadius:16,padding:"60px 48px",textAlign:"center"}}>
+            <div style={{position:"absolute",top:-100,right:-100,width:380,height:380,borderRadius:"50%",background:"radial-gradient(circle,rgba(201,151,74,.08) 0%,transparent 65%)",pointerEvents:"none"}} />
+            <div style={{position:"absolute",bottom:-80,left:-80,width:300,height:300,borderRadius:"50%",background:"radial-gradient(circle,rgba(100,80,220,.06) 0%,transparent 65%)",pointerEvents:"none"}} />
+            <div style={{position:"relative",zIndex:1}}>
+              <div className="eye" style={{justifyContent:"center",marginBottom:16}}>Multi-Platform Marketing</div>
+              <h2 className="sec-h" style={{marginBottom:14}}>Advertise Everywhere</h2>
+              <p className="body-text" style={{maxWidth:460,margin:"0 auto 36px"}}>
+                Share DealVault links across every platform — each click routes buyers straight through your affiliate tag.
+              </p>
+              <div style={{display:"flex",flexWrap:"wrap",gap:10,justifyContent:"center"}}>
+                {platforms.map(({i,n}) => (
+                  <a key={n} href={AFF} target="_blank" rel="noopener noreferrer" className="social">
+                    <span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:500,color:"var(--gold)"}}>{i}</span>
+                    <span>{n}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* Products Section */
+    function Products({ allProducts, wl, onWL, globalSearch }) {
+      const [cat, setCat] = useState("All");
+      const [sort, setSort] = useState("default");
+
+      let filtered = allProducts.filter(p =>
+        (cat === "All" || p.cat === cat) &&
+        p.name.toLowerCase().includes(globalSearch.toLowerCase())
+      );
+      if (sort === "lo") filtered = [...filtered].sort((a,b) => a.price - b.price);
+      if (sort === "hi") filtered = [...filtered].sort((a,b) => b.price - a.price);
+      if (sort === "rat") filtered = [...filtered].sort((a,b) => b.rating - a.rating);
+
+      return (
+        <section id="products" style={{maxWidth:1440,margin:"0 auto",padding:"56px 32px 96px"}}>
+          <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",flexWrap:"wrap",gap:18,marginBottom:30}}>
+            <div>
+              <div className="eye" style={{marginBottom:12}}>Amazon Catalog</div>
+              <h2 className="sec-h">Browse Everything</h2>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:10}}>
+              <span className="mono" style={{fontSize:11,color:"var(--dim)"}}>{filtered.length} results</span>
+              <select value={sort} onChange={e => setSort(e.target.value)}>
+                <option value="default">Sort: Default</option>
+                <option value="lo">Price: Low → High</option>
+                <option value="hi">Price: High → Low</option>
+                <option value="rat">Top Rated</option>
+              </select>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:8,overflowX:"auto",paddingBottom:4,marginBottom:28,scrollbarWidth:"none"}}>
+            {CATS.map(c => (
+              <button key={c} className={`pill${cat===c?" on":""}`} onClick={() => setCat(c)}>
+                <span style={{fontSize:13}}>{ICONS[c]}</span> {c}
+              </button>
+            ))}
+          </div>
+          <div className="divider" style={{marginBottom:28}} />
+          {filtered.length > 0 ? (
+            <div className="pg">
+              {filtered.map((p,i) => <Card key={p.id} p={p} inWL={wl.has(p.id)} onWL={onWL} delay={i*40} />)}
+            </div>
+          ) : (
+            <div style={{textAlign:"center",padding:"80px 0",color:"var(--dim)"}}>
+              <div style={{fontSize:48,marginBottom:18}}>◈</div>
+              <p style={{fontFamily:"'Syne',sans-serif",fontSize:16}}>No results found</p>
+              <button className="btn-g" onClick={() => setCat("All")} style={{marginTop:20,fontSize:13,border:"1px solid rgba(237,232,223,.14)"}}>Clear filters</button>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    /* Newsletter */
+    function Newsletter() {
+      const [email, setEmail] = useState("");
+      const [done, setDone] = useState(false);
+      return (
+        <section style={{background:"var(--bg2)",borderTop:"1px solid var(--bd)"}}>
+          <div style={{maxWidth:600,margin:"0 auto",padding:"80px 32px",textAlign:"center"}}>
+            <div className="eye" style={{justifyContent:"center",marginBottom:14}}>Stay Updated</div>
+            <h2 className="sec-h" style={{marginBottom:16}}>Never Miss a Deal</h2>
+            <p className="body-text" style={{marginBottom:36}}>
+              The top 10 Amazon deals delivered to your inbox every morning. Free, always.
+            </p>
+            {done ? (
+              <p className="mono" style={{color:"var(--gold)",fontSize:14,letterSpacing:1,textTransform:"uppercase"}}>✓ You're in — check your inbox</p>
+            ) : (
+              <div style={{display:"flex",gap:10,maxWidth:440,margin:"0 auto",flexWrap:"wrap"}}>
+                <input className="inp" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com" style={{flex:1,minWidth:200,paddingLeft:16}} />
+                <button className="btn-p" onClick={() => email && setDone(true)} style={{padding:"11px 24px",fontSize:13}}>
+                  <span>Subscribe</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+
+    /* Footer */
+    function Footer() {
+      return (
+        <footer style={{background:"var(--bg)",borderTop:"1px solid var(--bd)",padding:"44px 32px 32px"}}>
+          <div style={{maxWidth:1440,margin:"0 auto"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:20,paddingBottom:24,borderBottom:"1px solid var(--bd)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <div style={{width:28,height:28,borderRadius:6,background:"linear-gradient(135deg,#c9974a,#8f6320)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13}}>◈</div>
+                <span className="brand" style={{fontSize:12}}>DEAL<span style={{color:"var(--gold)"}}>VAULT</span></span>
+              </div>
+              <div style={{display:"flex",gap:22,flexWrap:"wrap"}}>
+                {["Privacy","Terms","Affiliate Disclosure","Contact"].map(l => (
+                  <a key={l} href="#" style={{fontFamily:"'Syne',sans-serif",fontSize:12.5,color:"var(--dim)",textDecoration:"none",transition:"color .18s"}}
+                    onMouseEnter={e => e.target.style.color="var(--gold)"} onMouseLeave={e => e.target.style.color="var(--dim)"}>{l}</a>
+                ))}
+              </div>
+            </div>
+            <p style={{marginTop:20,fontFamily:"'Syne',sans-serif",fontSize:11.5,color:"var(--dim)",textAlign:"center",lineHeight:1.8,maxWidth:720,margin:"20px auto 0"}}>
+              <strong style={{color:"rgba(237,232,223,.3)",fontWeight:500}}>Affiliate Disclosure:</strong> DealVault participates in the Amazon Services LLC Associates Program. As an Amazon Associate we earn from qualifying purchases at no extra cost to you. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. © {YEAR} DealVault.
+            </p>
+          </div>
+        </footer>
+      );
+    }
+
+    /* App Root */
+    function App() {
+      const [search, setSearch] = useState("");
+      const [wl, setWL] = useState(new Set());
+      const toggleWL = id => setWL(p => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
+      return (
+        <div style={{background:"var(--bg)",minHeight:"100vh",color:"var(--text)"}}>
+          <Ticker />
+          <Header search={search} setSearch={setSearch} wlN={wl.size} />
+          <Hero />
+          <Flash products={PRODUCTS} wl={wl} onWL={toggleWL} />
+          <AdBanner />
+          <Products allProducts={PRODUCTS} wl={wl} onWL={toggleWL} globalSearch={search} />
+          <Newsletter />
+          <Footer />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
